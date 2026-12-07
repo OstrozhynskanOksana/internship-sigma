@@ -42,7 +42,7 @@ public Object getSingleton(String beanName) {
     return bean;
 }
 ```
-
+---
 # FACTORY METHOD VS FACTORY VS ABSTRACT FACTORY
 ## Factory Method vs Simple Factory
 
@@ -65,3 +65,74 @@ The code that uses a product knows only its interface, while the subclass of the
 ## Abstract Factory
 
 The client receives a family of related products from a single factory, so the products are always compatible with each other. At the same time, the client knows only the interfaces of the factory and the products.
+
+---
+# BUILDER
+
+## GoF Builder vs Fluent Builder
+
+### GoF Builder
+Separates the construction process from the final representation. It's used when you need many variations of a complex object without huge constructors or a big class hierarchy. A builder interface has different implementations, so the same steps can produce different results, like an `Order` or a `Receipt`. A director keeps ready-made recipes and calls the steps in a fixed order, for example to build an express order or a gift order.
+
+### Fluent Builder
+Used when one class has many fields, especially optional ones. A static nested `Builder` sets fields and returns `this`, so calls can be chained. Any method can be skipped, and the field keeps its default value. `build()` validates the data and calls a private constructor, so the object is created fully initialized and immutable.
+
+### Difference
+- **GoF**: about the construction process and different representations, has a director, rare in practice
+- **Fluent**: about readable creation of one class with many parameters, no director, very common (Lombok `@Builder`)
+
+### When not to use
+GoF is overkill when there are only a few variations. For Fluent, if a class has few fields and all of them are required, a constructor or a `record` is simpler.
+
+---
+# PROTOTYPE
+
+### What it is
+- An object **copies itself** via a `copy()` method
+- Used for **complex** objects when you need **many copies** or creation is **expensive**
+- The client doesn't need to know the concrete class
+
+### How it works
+- **Regular constructor**: creates the original
+- **Copy constructor** `(source)`: creates a copy, `super(source)` copies the parent fields
+- **Registry** (optional): stores templates in a `Map`, `create(key)` returns **a copy**, not the original
+
+### Shallow vs Deep copy
+- **Shallow**: nested objects are shared
+- **Deep**: nested objects are copied too
+
+### When not to use
+- Objects are simple and cheap to create
+- Objects are immutable
+
+---
+
+# CHAIN OF RESPONSIBILITY
+
+A behavioral design pattern that passes a request along a chain of handlers. Each handler decides either to process the request or to pass it to the next one. It is used when it is not known in advance which handler should process a request, or when one request must go through several independent steps, each moved into its own class.
+
+## Pros
+
+The pattern supports the Single Responsibility Principle, since each handler has one responsibility, and the Open/Closed Principle, since new handlers can be added without changing existing ones. The sender does not know which handler will process the request, and handlers can be reordered by rebuilding the chain.
+
+## Cons
+
+A request may go unhandled if it reaches the end of the chain and no handler matches it. The chain is harder to debug because it is not obvious which handler actually processed the request. The order of handlers matters, and a wrong order or a forgotten pass-on silently breaks the logic.
+
+## Types
+
+### GoF: filter (impure)
+
+Every handler checks its part of the request. If the check passes, the request goes to the next handler; if it fails, the chain stops and the request is rejected. The request is accepted only if it passes all handlers, as in order validation.
+
+### GoF: find a handler (pure, classic)
+
+Only one handler processes the request. If a handler can process it, it does so and stops the chain; otherwise it passes the request on. The request is handled by exactly one handler or by none, as in delivery type selection.
+
+### List-based
+
+Handlers implement the interface directly and know nothing about each other. A chain manager stores a `List<Handler>` and iterates over it, stopping on the first failure (filter) or on the first handler that succeeds (find a handler). The order is defined by the list. Spring uses this approach in `SecurityFilterChain` and `ProviderManager`.
+
+### Advantages of the list-based approach
+
+The chain control logic (passing the request on or stopping) lives in a single manager class instead of being spread across the handlers, while each handler keeps only its own processing logic. Since handlers have no `next` reference, the chain cannot be broken by accidentally forgetting to pass the request on. Handlers are also easier to test, because each one can be tested in isolation without setting up the next handler. Finally, the same handler can be reused in several chains, since it is not tied to a specific position in any of them.
