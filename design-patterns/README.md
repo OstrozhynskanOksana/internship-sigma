@@ -136,3 +136,21 @@ Handlers implement the interface directly and know nothing about each other. A c
 ### Advantages of the list-based approach
 
 The chain control logic (passing the request on or stopping) lives in a single manager class instead of being spread across the handlers, while each handler keeps only its own processing logic. Since handlers have no `next` reference, the chain cannot be broken by accidentally forgetting to pass the request on. Handlers are also easier to test, because each one can be tested in isolation without setting up the next handler. Finally, the same handler can be reused in several chains, since it is not tied to a specific position in any of them.
+
+---
+
+# BRIDGE
+
+A structural design pattern that splits a class into two independent hierarchies: the abstraction (what we do) and the implementation (how we do it). The abstraction holds a reference to the implementation interface and delegates the work to it. It is used when objects vary in two independent dimensions, such as notification types (order, promo) and delivery channels (email, SMS). Without the pattern, every combination needs its own class, so the number of classes grows as M × N. With Bridge it grows as M + N.
+
+## Pros
+
+Both hierarchies can be extended independently: a new notification type or a new channel is added as one class without touching existing code, which follows the Open/Closed Principle. Each class has one responsibility, since building the message and delivering it are separated (Single Responsibility Principle). The abstraction depends only on the interface, not on concrete channels (Dependency Inversion Principle), so the implementation can be swapped at runtime.
+
+## Cons
+
+The pattern adds extra classes and indirection, which makes the code harder to follow. If only one dimension varies, or the second one is not expected to grow, Bridge is overkill and a simple class with an injected dependency is enough.
+
+## Bridge vs Adapter
+
+Both use composition and an interface, but their intent differs. Bridge is designed up front so that two hierarchies can evolve independently, while Adapter is added later to make an existing incompatible interface work with the client.
