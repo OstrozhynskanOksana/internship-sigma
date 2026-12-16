@@ -154,3 +154,21 @@ The pattern adds extra classes and indirection, which makes the code harder to f
 ## Bridge vs Adapter
 
 Both use composition and an interface, but their intent differs. Bridge is designed up front so that two hierarchies can evolve independently, while Adapter is added later to make an existing incompatible interface work with the client.
+
+---
+
+# PROXY
+
+## What it is
+Proxy is a structural design pattern that provides a substitute object which controls access to a real object. The proxy implements the same interface as the real object, holds a reference to it, adds its own logic before or after the call, and delegates the actual work to the real object.
+
+## How it works
+Clients always work through the interface, so they don't know whether they are calling the proxy or the real object. Because of this, a proxy can be added or removed without changing any client code.
+
+## Why use it
+Without a proxy, extra logic such as caching, access checks or lazy initialization would have to be duplicated in every client class. Putting that logic into the real object instead would break the Single Responsibility Principle. With a proxy, the real object keeps a single responsibility (for example, loading products), while the proxy is responsible only for the additional behavior (for example, caching).
+
+## Drawbacks
+The proxy adds more classes and more code to the project. Since the proxy implements the same interface as the real object, it has to implement every method of that interface, even the ones where it only delegates the call to the real object.
+
+Also, if the real object calls its own method through `this`, the call bypasses the proxy and goes straight to the real object, so the proxy logic is not applied.
